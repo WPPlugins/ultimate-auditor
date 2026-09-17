@@ -97,7 +97,7 @@ $nav_items = array(
 									id="ultaud-api-key"
 									class="regular-text"
 									value="<?php echo esc_attr( $api_key ); ?>"
-									placeholder="wpa_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+									placeholder="ultauditor_site_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 									<?php echo $is_connected ? 'readonly' : ''; ?>
 								/>
 								<button type="button" class="button button-secondary" id="ultaud-toggle-key">

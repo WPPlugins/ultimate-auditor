@@ -476,9 +476,9 @@
 		var apiKey = $('#ultaud-api-key').val().trim();
 
 		// Client-side format validation.
-		if (!/^wpa_[0-9a-f]{40}$/i.test(apiKey)) {
+		if (!/^ultauditor_site_[0-9a-f]{40}$/i.test(apiKey)) {
 			$message.removeClass('success').addClass('error')
-				.text('Invalid API key format. Must start with wpa_ followed by 40 characters.');
+				.text('Invalid API key format. Must start with ultauditor_site_ followed by 40 characters.');
 			return;
 		}
 

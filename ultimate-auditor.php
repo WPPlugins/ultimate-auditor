@@ -3,7 +3,7 @@
  * Plugin Name: Ultimate Auditor
  * Plugin URI:  https://pluginauditor.com
  * Description: Audit your installed WordPress plugins for security, code quality, and standards issues, scored across six categories.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Mayank Majeji, Mahesh Pawar
  * Author URI:  https://profiles.wordpress.org/mayankmajeji/
  * Requires at least: 5.8

@@ -274,8 +274,8 @@ class Ajax_Handler {
 		$api_key = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
 
 		// Validate API key format: ultaud_ + 40 hex chars.
-		if ( ! preg_match( '/^wpa_[0-9a-f]{40}$/i', $api_key ) ) {
-			wp_send_json_error( array( 'message' => __( 'Invalid API key format. Must start with wpa_ followed by 40 characters.', 'ultimate-auditor' ) ) );
+		if ( ! preg_match( '/^ultauditor_site_[0-9a-f]{40}$/i', $api_key ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid API key format. Must start with ultauditor_site_ followed by 40 characters.', 'ultimate-auditor' ) ) );
 		}
 
 		$settings = Settings::get_instance();

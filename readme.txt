@@ -4,7 +4,7 @@ Tags: security, code quality, audit, scanner, standards
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 
 == Changelog ==
 
+= 1.0.1 =
+* Changed the API key format to `ultauditor_site_` followed by 40 hex characters. Reconnect with a new key from your pluginauditor.com account.
+
 = 1.0.0 =
 * Initial release.
 * Single-plugin and bulk scanning through the Plugin Auditor API.
@@ -159,6 +162,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 * Help page with frequently asked questions.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+The API key format has changed. After updating, reconnect with a new key from your pluginauditor.com account.
 
 = 1.0.0 =
 Initial release.
