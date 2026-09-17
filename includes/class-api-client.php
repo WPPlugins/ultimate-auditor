@@ -115,7 +115,7 @@ class Api_Client {
 
 		if ( $code >= 400 ) {
 			$message    = $data['message'] ?? __( 'API request failed.', 'ultimate-auditor' );
-			$error_code = $data['code'] ?? 'api_error';
+			$error_code = $data['code'] ?? $data['error'] ?? 'api_error';
 			return new \WP_Error( $error_code, $message );
 		}
 
@@ -293,7 +293,7 @@ class Api_Client {
 
 		if ( $code >= 400 ) {
 			$message    = $data['message'] ?? __( 'Scan failed.', 'ultimate-auditor' );
-			$error_code = $data['code'] ?? 'scan_error';
+			$error_code = $data['code'] ?? $data['error'] ?? 'scan_error';
 			return new \WP_Error( $error_code, $message );
 		}
 
@@ -341,7 +341,7 @@ class Api_Client {
 
 		if ( $code >= 400 ) {
 			$message    = $data['message'] ?? __( 'Batch scan failed.', 'ultimate-auditor' );
-			$error_code = $data['code'] ?? 'api_error';
+			$error_code = $data['code'] ?? $data['error'] ?? 'api_error';
 			return new \WP_Error( $error_code, $message );
 		}
 
