@@ -83,7 +83,7 @@ class Admin {
 				'nonce'      => wp_create_nonce( 'ultaud_scan_nonce' ),
 				'pluginUrl'  => ULTAUD_PLUGIN_URL,
 				'siteUrl'    => home_url(),
-				'resultBase' => 'https://pluginauditor.com/scan/',
+				'resultBase' => ULTAUD_APP_URL . '/scan/',
 			)
 		);
 

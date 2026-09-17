@@ -108,10 +108,10 @@ $nav_items = array(
 								<p>
 									<?php
 									printf(
-										/* translators: %s: link to pluginauditor.com */
+										/* translators: %s: link to app.pluginauditor.com */
 										esc_html__( 'Enter your API key from %s to connect.', 'ultimate-auditor' ),
 										sprintf(
-											'<a href="%s" target="_blank" rel="noopener noreferrer">pluginauditor.com</a>',
+											'<a href="%s" target="_blank" rel="noopener noreferrer">app.pluginauditor.com</a>',
 											esc_url( ULTAUD_APP_URL . '/profile?tab=api-key' )
 										)
 									);
@@ -122,7 +122,7 @@ $nav_items = array(
 								</p>
 								<?php if ( ! $is_connected ) : ?>
 									<p>
-										<a href="https://pluginauditor.com/register" target="_blank" rel="noopener noreferrer">
+										<a href="<?php echo esc_url( ULTAUD_APP_URL . '/register' ); ?>" target="_blank" rel="noopener noreferrer">
 											<?php esc_html_e( "Don't have an account? Get your free API key", 'ultimate-auditor' ); ?> &rarr;
 										</a>
 									</p>
@@ -224,7 +224,7 @@ $nav_items = array(
 					<div class="ua-field">
 						<div class="ua-option">
 							<a href="<?php echo esc_url( ULTAUD_APP_URL . '/profile' ); ?>" target="_blank" rel="noopener noreferrer" class="ua-external-link">
-								<?php esc_html_e( 'Manage your account on pluginauditor.com', 'ultimate-auditor' ); ?> &rarr;
+								<?php esc_html_e( 'Manage your account on app.pluginauditor.com', 'ultimate-auditor' ); ?> &rarr;
 							</a>
 							<p class="ua-field-hint ua-service-links">
 								<?php esc_html_e( 'This plugin sends data to pluginauditor.com.', 'ultimate-auditor' ); ?>

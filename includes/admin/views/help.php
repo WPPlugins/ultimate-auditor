@@ -55,9 +55,12 @@ $faqs = array(
 	array(
 		'q' => __( 'How do I get an API key?', 'ultimate-auditor' ),
 		'a' => sprintf(
-			/* translators: %s: link to pluginauditor.com */
+			/* translators: %s: link to app.pluginauditor.com */
 			__( 'Sign up for a free account at %s. Your API key will be available in your account dashboard.', 'ultimate-auditor' ),
-			'<a href="https://pluginauditor.com" target="_blank" rel="noopener noreferrer">pluginauditor.com</a>'
+			sprintf(
+				'<a href="%s" target="_blank" rel="noopener noreferrer">app.pluginauditor.com</a>',
+				esc_url( ULTAUD_APP_URL )
+			)
 		),
 	),
 	array(
@@ -74,7 +77,7 @@ $faqs = array(
 	),
 	array(
 		'q' => __( 'Where can I view full scan results?', 'ultimate-auditor' ),
-		'a' => __( 'After scanning, you will be redirected to pluginauditor.com where you can view the full detailed scan report.', 'ultimate-auditor' ),
+		'a' => __( 'After scanning, you will be redirected to app.pluginauditor.com where you can view the full detailed scan report.', 'ultimate-auditor' ),
 	),
 );
 ?>
@@ -153,7 +156,7 @@ $faqs = array(
 									</div>
 									<div class="ua-support-card ua-card">
 										<h2><?php esc_html_e( 'Account', 'ultimate-auditor' ); ?></h2>
-										<p><?php esc_html_e( 'Manage your account, API keys, and subscription on pluginauditor.com.', 'ultimate-auditor' ); ?></p>
+										<p><?php esc_html_e( 'Manage your account, API keys, and subscription on app.pluginauditor.com.', 'ultimate-auditor' ); ?></p>
 										<a class="button button-primary" href="<?php echo esc_url( ULTAUD_APP_URL . '/profile' ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e( 'My Account', 'ultimate-auditor' ); ?>">
 											<?php esc_html_e( 'My Account', 'ultimate-auditor' ); ?>
 										</a>

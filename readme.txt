@@ -4,7 +4,7 @@ Tags: security, code quality, audit, scanner, standards
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 
 == Changelog ==
 
+= 1.0.3 =
+* Fixed connecting and scanning on the live service. Update recommended.
+
 = 1.0.2 =
 * Clearer error messages when connecting a site or running a scan.
 
@@ -165,6 +168,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 * Help page with frequently asked questions.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes connecting and scanning on the live service. Update recommended.
 
 = 1.0.2 =
 Improves the error messages shown when connecting a site or running a scan.
