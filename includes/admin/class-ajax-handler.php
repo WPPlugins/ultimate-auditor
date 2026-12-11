@@ -103,6 +103,84 @@ class Ajax_Handler {
 			);
 		}
 
+		// Submit-then-poll: the API accepted the scan and runs it after its response.
+		// The browser now polls ultaud_scan_status with this scan_id until it finishes.
+		if ( 'processing' === ( $result['status'] ?? '' ) ) {
+			wp_send_json_success(
+				array(
+					'pending' => true,
+					'scan_id' => sanitize_text_field( $result['scan_id'] ?? '' ),
+				)
+			);
+		}
+
+		// An API that answers with the finished result in one request is handled as before.
+		wp_send_json_success( $this->finalize_scan( $slug, $result ) );
+	}
+
+	/**
+	 * Handle the AJAX scan-status poll for a submitted scan.
+	 *
+	 * Each call makes one short request to the API, so neither this site's PHP
+	 * time limit nor the API's proxy limit applies to how long the scan takes.
+	 */
+	public function handle_scan_status(): void {
+		check_ajax_referer( 'ultaud_scan_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'ultimate-auditor' ) ) );
+		}
+
+		$scan_id = isset( $_POST['scan_id'] ) ? sanitize_text_field( wp_unslash( $_POST['scan_id'] ) ) : '';
+		$slug    = isset( $_POST['slug'] ) ? sanitize_text_field( wp_unslash( $_POST['slug'] ) ) : '';
+
+		// Scan IDs are UUIDs; accepting nothing else keeps the value from altering the API request path.
+		if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $scan_id ) || '' === $slug ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid scan.', 'ultimate-auditor' ) ) );
+		}
+
+		$result = Api_Client::get_instance()->get_scan_status( $scan_id );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error(
+				array(
+					'message' => $result->get_error_message(),
+					'code'    => $result->get_error_code(),
+				)
+			);
+		}
+
+		$status = $result['status'] ?? '';
+
+		if ( 'processing' === $status ) {
+			wp_send_json_success(
+				array(
+					'pending' => true,
+					'scan_id' => $scan_id,
+				)
+			);
+		}
+
+		if ( 'complete' !== $status || empty( $result['success'] ) ) {
+			wp_send_json_error(
+				array(
+					'message' => $result['message'] ?? __( 'Scan failed.', 'ultimate-auditor' ),
+					'code'    => 'scan_failed',
+				)
+			);
+		}
+
+		wp_send_json_success( $this->finalize_scan( $slug, $result ) );
+	}
+
+	/**
+	 * Cache a finished scan's result and return the payload the plugins table renders.
+	 *
+	 * @param string               $slug   Plugin slug (the grade cache key).
+	 * @param array<string, mixed> $result Finished scan response from the API.
+	 * @return array<string, mixed>
+	 */
+	private function finalize_scan( string $slug, array $result ): array {
 		// Cache the scan result (score + severity + categories + flags + behavior).
 		$settings = Settings::get_instance();
 		$cache    = $settings->get_option( 'grade_cache', array() );
@@ -142,16 +220,14 @@ class Ajax_Handler {
 
 		$has_crit_high = ( ( $sev['critical'] ?? 0 ) + ( $sev['high'] ?? 0 ) ) > 0;
 
-		wp_send_json_success(
-			array(
-				'scan_id'       => $sid,
-				'result_url'    => $cache[ $slug ]['report_url'],
-				'score'         => $cache[ $slug ]['score'],
-				'categories'    => $cats,
-				'severity'      => $sev,
-				'flags'         => $flags,
-				'has_crit_high' => $has_crit_high,
-			)
+		return array(
+			'scan_id'       => $sid,
+			'result_url'    => $cache[ $slug ]['report_url'],
+			'score'         => $cache[ $slug ]['score'],
+			'categories'    => $cats,
+			'severity'      => $sev,
+			'flags'         => $flags,
+			'has_crit_high' => $has_crit_high,
 		);
 	}
 

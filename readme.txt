@@ -4,7 +4,7 @@ Tags: security, code quality, audit, scanner, standards
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 
 == Changelog ==
 
+= 1.0.4 =
+* Fixed scans of large plugins failing with "cURL error 28: Operation timed out" or "Server error (524)". A scan is now submitted and its result checked every few seconds, so a plugin can take as long as it needs to audit. Update recommended.
+
 = 1.0.3 =
 * Fixed connecting and scanning on the live service. Update recommended.
 
@@ -169,6 +172,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/ultimate-auditor
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+Fixes scans of large plugins timing out (cURL error 28 or Server error 524). Update recommended.
+
 = 1.0.3 =
 Fixes connecting and scanning on the live service. Update recommended.
 
@@ -184,3 +190,14 @@ Initial release.
 == Plugin Languages ==
 
 The plugin is currently available in English. To help translate it into your language, visit the [translation page](https://translate.wordpress.org/projects/wp-plugins/ultimate-auditor/).
+
+== Credits ==
+
+Built and maintained by <a href="https://mayankmajeji.com/" rel="friend" title="Mayank Majeji">Mayank Majeji</a> and <a href="https://profiles.wordpress.org/maheshpawar2012/" rel="friend">Mahesh Pawar</a>, co-founders of <a href="https://pluginauditor.com/" rel="friend">Plugin Auditor</a> and <a href="https://unmaskwp.com/" rel="friend">UnmaskWP</a>.
+
+= More free plugins by Mayank Majeji =
+
+* <a href="https://wordpress.org/plugins/smart-captcha-alternative-with-cloudflare-turnstile/">Smart CAPTCHA Alternative with Cloudflare Turnstile</a>: stop form spam with Cloudflare Turnstile.
+* <a href="https://wordpress.org/plugins/menupilot/">MenuPilot</a>: import and export menus, with a preview first.
+
+If this plugin helps you, a rating on WordPress.org helps others find it.

@@ -186,7 +186,12 @@ class Api_Client {
 	}
 
 	/**
-	 * Scan a WP.org plugin by slug and version.
+	 * Submit a WP.org plugin for scanning by slug and version.
+	 *
+	 * Submit-then-poll: with async=1 the API answers at once with a scan_id and
+	 * status "processing", then runs the scan after its response. Poll the
+	 * result with get_scan_status(). Scanning a large plugin in a single request
+	 * outlasted the request timeout (cURL error 28) and the API's proxy limit (HTTP 524).
 	 *
 	 * @param string $slug         Plugin slug.
 	 * @param string $version      Plugin version.
@@ -201,6 +206,7 @@ class Api_Client {
 			'slug'        => $slug,
 			'version'     => $version,
 			'slim'        => '1',
+			'async'       => '1',
 			'plugin_path' => $plugin_path ? $plugin_path : $slug,
 		);
 
@@ -213,7 +219,10 @@ class Api_Client {
 	}
 
 	/**
-	 * Scan a non-WP.org plugin by uploading a ZIP.
+	 * Submit a non-WP.org plugin for scanning by uploading a ZIP.
+	 *
+	 * Submit-then-poll, like scan_wporg(): the API answers once the upload is
+	 * received and runs the scan after its response.
 	 *
 	 * @param string $zip_path     Absolute path to the ZIP file.
 	 * @param string $plugin_path  Folder name on disk (e.g. "my-premium-plugin").
@@ -234,6 +243,7 @@ class Api_Client {
 			'api_key'     => $this->get_api_key(),
 			'site_url'    => $this->get_site_url(),
 			'slim'        => '1',
+			'async'       => '1',
 			'plugin_path' => $plugin_path,
 		);
 
@@ -293,6 +303,46 @@ class Api_Client {
 
 		if ( $code >= 400 ) {
 			$message    = $data['message'] ?? __( 'Scan failed.', 'ultimate-auditor' );
+			$error_code = $data['code'] ?? $data['error'] ?? 'scan_error';
+			return new \WP_Error( $error_code, $message );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Check on a submitted scan: GET /scan/{id}?slim=1.
+	 *
+	 * Returns the API response: status "processing" (keep polling), "complete"
+	 * (the compact summary in data), or "failed" (with a message). The API key
+	 * is deliberately not sent: the endpoint needs only the scan ID, and a key in
+	 * a query string would end up in server and proxy logs.
+	 *
+	 * @param string $scan_id The scan UUID.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public function get_scan_status( string $scan_id ) {
+		$response = wp_remote_get(
+			$this->base_url . '/scan/' . rawurlencode( $scan_id ) . '?slim=1',
+			array(
+				'timeout' => 20,
+				'headers' => array( 'Accept' => 'application/json' ),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = wp_remote_retrieve_response_code( $response );
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( ! is_array( $data ) ) {
+			return new \WP_Error( 'invalid_response', __( 'Invalid API response.', 'ultimate-auditor' ) );
+		}
+
+		if ( $code >= 400 ) {
+			$message    = $data['message'] ?? __( 'Could not check the scan.', 'ultimate-auditor' );
 			$error_code = $data['code'] ?? $data['error'] ?? 'scan_error';
 			return new \WP_Error( $error_code, $message );
 		}

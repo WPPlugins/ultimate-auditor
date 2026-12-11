@@ -271,6 +271,78 @@
 	}
 
 	// ========================================
+	// Scan runner: submit, then poll until the scan finishes
+	// ========================================
+	// A large plugin takes longer than a single request may stay open (the old
+	// one-request scan hit cURL error 28 and HTTP 524). The API accepts the scan
+	// at once and returns a scan_id; we then ask for its status every few seconds,
+	// so every request stays short.
+	var POLL_INTERVAL_MS      = 3000;
+	var POLL_MAX_MS           = 10 * 60 * 1000;
+	var POLL_MAX_NET_FAILURES = 3;
+
+	/**
+	 * Run one scan. Resolves with the final AJAX response (success with the
+	 * result, or an error with a message), or rejects with (jqXHR, textStatus)
+	 * on a network failure, the same contract as the $.post it replaces.
+	 */
+	function runScan(payload) {
+		var deferred    = $.Deferred();
+		var startedAt   = Date.now();
+		var netFailures = 0;
+
+		function poll(scanId) {
+			if (Date.now() - startedAt > POLL_MAX_MS) {
+				deferred.resolve({
+					success: false,
+					data: { message: 'This scan is taking longer than expected. Check your Plugin Auditor dashboard for the result.' }
+				});
+				return;
+			}
+
+			setTimeout(function () {
+				$.post(ultaudAdmin.ajaxUrl, {
+					action:  'ultaud_scan_status',
+					nonce:   ultaudAdmin.nonce,
+					scan_id: scanId,
+					slug:    payload.slug
+				})
+				.done(function (res) {
+					netFailures = 0;
+					if (res.success && res.data && res.data.pending) {
+						poll(scanId);
+					} else {
+						deferred.resolve(res);
+					}
+				})
+				.fail(function (jqXHR, textStatus) {
+					// One dropped poll doesn't mean the scan failed; it keeps running on the server.
+					netFailures++;
+					if (netFailures >= POLL_MAX_NET_FAILURES) {
+						deferred.reject(jqXHR, textStatus);
+					} else {
+						poll(scanId);
+					}
+				});
+			}, POLL_INTERVAL_MS);
+		}
+
+		$.post(ultaudAdmin.ajaxUrl, $.extend({ action: 'ultaud_scan', nonce: ultaudAdmin.nonce }, payload))
+			.done(function (res) {
+				if (res.success && res.data && res.data.pending) {
+					poll(res.data.scan_id);
+				} else {
+					deferred.resolve(res);
+				}
+			})
+			.fail(function (jqXHR, textStatus) {
+				deferred.reject(jqXHR, textStatus);
+			});
+
+		return deferred.promise();
+	}
+
+	// ========================================
 	// Scan Button Handler
 	// ========================================
 	$(document).on('click', '.ua-scan-btn', function () {
@@ -286,9 +358,7 @@
 		$btn.prop('disabled', true).html('<span class="ua-spinner" style="margin:0;"></span>');
 		$row.find('.ua-scan-status').html('');
 
-		$.post(ultaudAdmin.ajaxUrl, {
-			action: 'ultaud_scan',
-			nonce: ultaudAdmin.nonce,
+		runScan({
 			plugin_file: data.pluginFile,
 			slug: data.slug,
 			version: data.version,
@@ -411,9 +481,7 @@
 			$row.find('.ua-scan-status').empty(); // clear the queued indicator
 			updateProgress();
 
-			$.post(ultaudAdmin.ajaxUrl, {
-				action:             'ultaud_scan',
-				nonce:              ultaudAdmin.nonce,
+			runScan({
 				plugin_file:        $row.data('plugin-file'),
 				slug:               $row.data('slug'),
 				version:            $row.data('version'),

@@ -91,6 +91,7 @@ class Init {
 			add_filter( 'admin_body_class', array( $admin, 'add_admin_body_class' ) );
 			add_action( 'in_admin_header', array( $admin, 'hide_admin_notices' ) );
 			add_action( 'wp_ajax_ultaud_scan', array( new Admin\Ajax_Handler(), 'handle_scan' ) );
+			add_action( 'wp_ajax_ultaud_scan_status', array( new Admin\Ajax_Handler(), 'handle_scan_status' ) );
 			add_action( 'wp_ajax_ultaud_scan_batch', array( new Admin\Ajax_Handler(), 'handle_scan_batch' ) );
 			add_action( 'wp_ajax_ultaud_connect', array( new Admin\Ajax_Handler(), 'handle_connect' ) );
 			add_action( 'wp_ajax_ultaud_disconnect', array( new Admin\Ajax_Handler(), 'handle_disconnect' ) );
